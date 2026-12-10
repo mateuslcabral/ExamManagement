@@ -2,6 +2,8 @@
 
 Índice da documentação técnica e funcional do projeto Cligen (plataforma de gestão de exames e pacientes).
 
+O [guia de deploy no Azure](deploy-azure-mvp.md) cobre a publicação e a operação inicial do MVP.
+
 ## Como este /docs está organizado
 
 | Pasta | Conteúdo |

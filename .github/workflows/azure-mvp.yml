@@ -1,0 +1,86 @@
+name: Cligen MVP no Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar os pacotes no Azure
+        type: boolean
+        default: false
+
+concurrency:
+  group: cligen-azure-mvp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pacotes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/sistema/package-lock.json
+      - name: Testar backend
+        run: dotnet test backend/Cligen.slnx -c Release
+      - name: Empacotar API
+        run: |
+          dotnet publish backend/src/Cligen.Api/Cligen.Api.csproj -c Release -o "$RUNNER_TEMP/cligen-api"
+          cd "$RUNNER_TEMP/cligen-api"
+          zip -qr "$RUNNER_TEMP/cligen-api.zip" .
+      - name: Empacotar Next.js
+        working-directory: frontend/sistema
+        run: |
+          npm ci
+          npm run build
+          rm -rf .next/cache
+          zip -qr "$RUNNER_TEMP/cligen-sistema.zip" .next node_modules package.json next.config.ts public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cligen-azure
+          path: |
+            ${{ runner.temp }}/cligen-api.zip
+            ${{ runner.temp }}/cligen-sistema.zip
+          if-no-files-found: error
+
+  publicar:
+    if: inputs.publicar
+    needs: pacotes
+    runs-on: ubuntu-latest
+    environment: azure-mvp
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cligen-azure
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Publicar API
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_API_APP }}
+          package: cligen-api.zip
+      - name: Verificar API
+        env:
+          API_URL: ${{ vars.AZURE_API_URL }}
+        run: curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 "${API_URL%/}/health"
+      - name: Publicar sistema
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_SISTEMA_APP }}
+          package: cligen-sistema.zip
+      - name: Verificar página de login
+        env:
+          SISTEMA_URL: ${{ vars.AZURE_SISTEMA_URL }}
+        run: curl --fail --silent --show-error --output /dev/null --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 "${SISTEMA_URL%/}/login"

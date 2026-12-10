@@ -15,6 +15,8 @@ Plataforma web para a Cligen gerenciar o ciclo completo de exames genéticos: ca
 
 Toda a documentação do projeto — stack, arquitetura, escopo, schema, regras de negócio e pendências — vive em [`docs/`](docs/README.md). Comece por lá.
 
+Para publicar o MVP, siga o [guia de deploy no Azure](docs/deploy-azure-mvp.md).
+
 ## Stack
 
 | Camada | Escolha |
