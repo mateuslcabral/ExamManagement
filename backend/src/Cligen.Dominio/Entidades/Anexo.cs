@@ -41,7 +41,7 @@ public class Anexo
         if (string.IsNullOrWhiteSpace(hashSha256) || string.IsNullOrWhiteSpace(caminho))
             throw new ValidacaoException("Arquivo não armazenado.");
 
-        nomeOriginal = Path.GetFileName(nomeOriginal?.Trim() ?? "");
+        nomeOriginal = Path.GetFileName(nomeOriginal?.Trim().Replace('\\', '/') ?? "");
         if (nomeOriginal.Length == 0) nomeOriginal = "anexo" + formato.Extensao;
         if (nomeOriginal.Length > TamanhoMaximoNomeOriginal)
             nomeOriginal = nomeOriginal[..(TamanhoMaximoNomeOriginal - formato.Extensao.Length)] + formato.Extensao;

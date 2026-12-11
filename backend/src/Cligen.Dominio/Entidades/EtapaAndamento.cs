@@ -55,7 +55,7 @@ public class EtapaAndamento
         if (string.IsNullOrWhiteSpace(arquivo.HashSha256) || string.IsNullOrWhiteSpace(arquivo.Caminho))
             throw new ValidacaoException("Arquivo não armazenado.");
 
-        var nome = Path.GetFileName(arquivo.NomeOriginal?.Trim() ?? "");
+        var nome = Path.GetFileName(arquivo.NomeOriginal?.Trim().Replace('\\', '/') ?? "");
         if (nome.Length == 0) nome = "laudo.pdf";
         if (nome.Length > Anexo.TamanhoMaximoNomeOriginal)
             nome = nome[..(Anexo.TamanhoMaximoNomeOriginal - 4)] + ".pdf";
