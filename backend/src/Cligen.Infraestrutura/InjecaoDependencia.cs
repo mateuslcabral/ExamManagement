@@ -23,7 +23,10 @@ public static class InjecaoDependencia
     {
         services.AddDbContext<CligenDbContext>(o =>
             o.UseSqlServer(config.GetConnectionString("Cligen"),
-                sql => sql.MigrationsAssembly(typeof(CligenDbContext).Assembly.FullName)));
+                sql => sql
+                    .MigrationsAssembly(typeof(CligenDbContext).Assembly.FullName)
+                    // O Azure SQL serverless pausa sem uso e leva cerca de um minuto para voltar.
+                    .EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null)));
 
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
         services.AddScoped<IExameCatalogoRepositorio, ExameCatalogoRepositorio>();
